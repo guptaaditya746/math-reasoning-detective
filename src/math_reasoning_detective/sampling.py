@@ -37,7 +37,9 @@ def collect_answer_bundle(
         answers = []
         for _ in range(count):
             raw = generate(problem_text)
-            answers.append(parse_answer(raw))
+            # An unfinished generation (generate returns None) is passed on as None so the
+            # rule excludes it instead of counting it as a wrong answer.
+            answers.append(None if raw is None else parse_answer(raw))
         return answers
 
     original_answers = sample(str(original_problem), int(original_samples))

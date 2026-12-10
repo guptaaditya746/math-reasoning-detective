@@ -16,6 +16,14 @@ The project implements a documented answer-agreement rule from the public [AIMO 
 
 The participant repository reports mostly negative findings on its small public label set. This implementation does not claim a leaderboard result or reproduce the team's full experiments.
 
+## What is included
+
+- The H22 scoring rule, with unfinished samples excluded (not counted wrong) and a "no score" result when evidence is too thin.
+- Independent rule-based rewrites (rename symbols, typos, irrelevant sentence) and a model-rephrase helper guarded by a number-preservation check. The `domain` and `expert` families are not implemented.
+- An `are_robust(model_id, reasoning_effort, problems)` entry point matching the official interface, plus a ZIP builder (`submission/`). It uses only the standard library, PyTorch and Transformers, as the offline evaluation runtime requires.
+
+None of this has been run. The public log found this rule close to chance on its small label set, so treat it as a study of the method, not a competitive entry. Attribution is in [NOTICE.md](NOTICE.md).
+
 ## Sources
 
 - [Official challenge starter kit](https://github.com/aimo-interp/getting-started)

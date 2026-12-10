@@ -8,6 +8,13 @@
 
 The input variant families should preserve the answer. Do not include constant-changing edits in the primary score. The source method uses majority answers within each variant, so repeated samples for a variant stay grouped in the input.
 
+## Added modules
+
+- `perturbations.py`: rename/typos/distractor rewrites written for this repository (the log's repository has no license, so none of its code is used) and `numbers_preserved`.
+- `answers.py`: `\boxed{}` / `ANSWER:` extraction.
+- `submission/solution.py` and `submission/build_zip.py`: official `are_robust` interface and packaging. The official evaluation is offline with a fixed library set, so the adapter imports only the standard library, torch and transformers. No time-budget handling exists; set `H22_MAX_NEW_TOKENS` and sample counts to fit the limits in the official starter kit.
+- Differences from the log's implementation: ties between equally common answers resolve alphabetically instead of by first occurrence, and rewrites are our own, so scores are not comparable with theirs.
+
 ## Use
 
 ```bash
