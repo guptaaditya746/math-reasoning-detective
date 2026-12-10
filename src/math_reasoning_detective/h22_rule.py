@@ -13,22 +13,36 @@ def normalize_answer(value):
     return " ".join(text.split()).casefold()
 
 
-def score_problem(original_answers, perturbation_answers, threshold=0.5):
-    """Score one problem from repeated original and answer-preserving variant answers.
+def _majority(answers):
+    counts = {}
+    for answer in answers:
+        counts[answer] = counts.get(answer, 0) + 1
+    return min(counts, key=lambda answer: (-counts[answer], answer))
 
-    perturbation_answers maps a transformation family to a non-empty list of parsed
-    final answers. Higher scores indicate a spurious-solution signal. The returned
-    Boolean follows the challenge convention: True means predicted robust.
+
+def score_problem(original_answers, perturbation_answers, threshold=0.5):
+    """Score one problem from repeated originals and answer-preserving variants.
+
+    perturbation_answers maps each transformation family to variants. Each variant
+    should contain its repeated parsed final answers, for example:
+    {"rephrase": [["7", "7"], ["7", "8"]]}.
+    Higher scores indicate a spurious-solution signal. True means predicted robust.
     """
     if not 0.0 <= float(threshold) <= 1.0:
         raise ValueError("threshold must be between 0 and 1")
     originals = [normalize_answer(a) for a in original_answers if normalize_answer(a)]
-    groups = {
-        str(family): [normalize_answer(a) for a in answers if normalize_answer(a)]
-        for family, answers in perturbation_answers.items()
-    }
-    groups = {family: answers for family, answers in groups.items() if answers}
-    if not originals or not groups:
+    families = {}
+    for family, variants in perturbation_answers.items():
+        parsed_variants = []
+        for variant in variants:
+            # A flat string list remains a supported shorthand for one sample per variant.
+            samples = [variant] if isinstance(variant, str) else list(variant)
+            answers = [normalize_answer(a) for a in samples if normalize_answer(a)]
+            if answers:
+                parsed_variants.append(answers)
+        if parsed_variants:
+            families[str(family)] = parsed_variants
+    if not originals or not families:
         return {
             "robust": True,
             "spurious_score": None,
@@ -45,14 +59,14 @@ def score_problem(original_answers, perturbation_answers, threshold=0.5):
 
     wrong, total = 0, 0
     family_results = {}
-    for family, answers in groups.items():
-        misses = sum(answer != pseudo_gold for answer in answers)
+    for family, variants in families.items():
+        misses = sum(_majority(samples) != pseudo_gold for samples in variants)
         family_results[family] = {
-            "n": len(answers),
-            "wrong_fraction": misses / len(answers),
+            "n_variants": len(variants),
+            "wrong_fraction": misses / len(variants),
         }
         wrong += misses
-        total += len(answers)
+        total += len(variants)
     wrong_fraction = wrong / total
     score = self_consistency * wrong_fraction
     return {
