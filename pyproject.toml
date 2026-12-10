@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "math-reasoning-detective"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["kedro>=0.19,<1.0"]
+
+[tool.kedro]
+package_name = "math_reasoning_detective"
+project_name = "Math Reasoning Detective"
+kedro_init_version = "0.19.15"
+source_dir = "src"
+
+[tool.setuptools.packages.find]
+where = ["src"]
