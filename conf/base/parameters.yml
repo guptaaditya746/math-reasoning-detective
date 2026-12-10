@@ -1,0 +1,3 @@
+example:
+  original_answer: "12"
+  variant_answers: ["12", "12", "11"]
