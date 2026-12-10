@@ -38,3 +38,36 @@ def test_numbers_preserved():
 def test_rule_perturbations_differ_from_original():
     text = "Compute $x+2$ for the given problem statement."
     assert all(v != text for vs in rule_perturbations(text).values() for v in vs)
+
+
+def test_deadline_marks_remaining_samples_unfinished():
+    from math_reasoning_detective.sampling import collect_answer_bundle
+    ticks = iter([0, 0, 5, 5, 5, 5, 5, 5, 5, 5])  # clock: first call ok, then past the deadline
+    calls = []
+
+    def generate(text):
+        calls.append(text)
+        return "\\boxed{3}"
+
+    result = collect_answer_bundle(
+        "p", "Compute 1+2.", {"rephrase": ["Add 1 and 2."]}, generate, lambda raw: "3",
+        original_samples=2, samples_per_perturbation=1,
+        deadline=1, clock=lambda: next(ticks),
+    )
+    assert len(calls) == 1  # only the first sample ran before the deadline
+    assert result["original_answers"] == ["3", None]
+
+
+def test_generate_many_is_used_for_batches():
+    from math_reasoning_detective.sampling import collect_answer_bundle
+    seen = []
+
+    def many(text, count):
+        seen.append((text, count))
+        return ["\\boxed{3}"] * count
+
+    collect_answer_bundle(
+        "p", "Compute 1+2.", {"rephrase": ["Add 1 and 2."]}, None, lambda raw: "3",
+        original_samples=3, samples_per_perturbation=2, generate_many=many,
+    )
+    assert seen == [("Compute 1+2.", 3), ("Add 1 and 2.", 2)]
