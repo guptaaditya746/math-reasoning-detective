@@ -46,10 +46,10 @@ def collect_answer_bundle(
         variants = list(variants)
         if not variants:
             continue
-        answers = []
+        family_samples = []
         for variant in variants:
-            answers.extend(sample(str(variant), int(samples_per_perturbation)))
-        variant_answers[str(family)] = answers
+            family_samples.append(sample(str(variant), int(samples_per_perturbation)))
+        variant_answers[str(family)] = family_samples
 
     result = score_problem(original_answers, variant_answers)
     return {
