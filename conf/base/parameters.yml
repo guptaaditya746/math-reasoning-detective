@@ -1,3 +1,11 @@
-example:
-  original_answer: "12"
-  variant_answers: ["12", "12", "11"]
+# Illustrative answer records only. Replace with parsed model outputs from the official split.
+examples:
+  - problem_id: "example-family"
+    original_answers: ["42", "42", "41"]
+    perturbation_answers:
+      rephrase: ["42"]
+      rename: ["42"]
+      domain: ["42"]
+      distract: ["40"]
+      typos: ["40"]
+      expert: ["42"]
