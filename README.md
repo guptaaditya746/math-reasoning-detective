@@ -2,23 +2,23 @@
 
 ## The problem
 
-When an AI gets a maths problem right, did it use a reliable method, or did it depend on a fragile clue? A correct answer alone does not tell us.
+When an AI gets a maths problem right, did it use a reliable method, or did it depend on a fragile clue? A correct final answer alone does not tell us.
 
-The AIMO Interpretability Challenge asks us to predict whether a model answers a particular problem robustly. A robust model keeps performing when the problem is changed in ways that preserve its essential reasoning.
+The AIMO Interpretability Challenge asks participants to predict whether a model answers a particular problem robustly. A robust model keeps performing when the problem is changed in ways that preserve the essential reasoning.
 
 ## Example
 
-Imagine an AI solves a word problem about apples. If the names or wording change while the maths stays the same, does the model still solve it? A detective system tries to predict whether its answer will hold up.
+Imagine an AI solves a word problem about apples. If the names or wording change while the maths stays the same, does the model still solve it? A detective system estimates whether its answer holds up across those variants.
 
-## Published participant solution
+## Method
 
-[Participant code and experiment logs](https://github.com/minjuyang56/aimo-interp-log) document submissions and mostly negative results. Its final ranking is not verified.
+The project implements a documented answer-agreement rule from the public [AIMO participant experiment log](https://github.com/minjuyang56/aimo-interp-log). It samples the original problem and answer-preserving variants, uses the original answers' majority as a pseudo-gold, and checks whether variant majorities change. It is a proxy for robustness, not measured correctness.
+
+The participant repository reports mostly negative findings on its small public label set. This implementation does not claim a leaderboard result or reproduce the team's full experiments.
 
 ## Sources
 
-- [Official competition](https://aimo-interp.github.io/)
-- [Official starter kit](https://github.com/aimo-interp/getting-started)
+- [Official challenge starter kit](https://github.com/aimo-interp/getting-started)
+- [Participant methods, logs, and reports](https://github.com/minjuyang56/aimo-interp-log)
 
-## Status
-
-An initial learning baseline is included. See [implementation details](docs/implementation.md) for what it does and what remains unfinished.
+See [implementation details](docs/implementation.md) for inputs and limitations.
