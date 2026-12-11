@@ -13,6 +13,20 @@ Nothing here has run on a real model yet; the overnight smoke run is the first a
 | --- | --- | --- |
 | H22 answer-agreement rule | Near chance in the public participant log | Agreement across perturbations is not a reliable robustness signal on the small public sample. |
 
+## Built 2026-12-11 (CPU-tested only)
+- `scripts/extract_features.py`: one forward pass per problem, final prompt token at every layer,
+  plus prompt surprisal / final entropy; records seconds per prompt against the 3600 s cap.
+- `scripts/run_probe.py` + `probe.py`: grouped-by-problem CV (6 folds x 5 repeats), nested ridge
+  penalty, cluster bootstrap, permutation nulls. Two views: READER (one model describes every
+  problem; covers all 80 labelled rows incl. gpt-oss) and SELF (the row's own model; 43 rows).
+
+## Lessons from testing the probe on random features (before any real run)
+| Observation | Why | What we do instead |
+| --- | --- | --- |
+| One-hot model_id x effort alone gives AUC **0.32** on the real labels (0.09 on the 43 self rows), interval below 0.5. | Pooled out-of-fold AUC with tiny per-model counts: holding out a robust row lowers that model's training rate, so scores anti-correlate with labels. Its own permutation null averages 0.44. | Never read "distance from 0.5" alone; compare each set with its own null. |
+| Row-level label shuffling made random hidden states look significant (p = 0.02). | Labels are correlated within a problem; shuffling rows destroys that and makes the null too narrow. | Null for per-problem features: give each problem ANOTHER problem's feature vector, keep labels and metadata. Calibration test: 6 random seeds, at most 1 with p < 0.05. |
+| Random 2560-d hidden states: headline AUC 0.57, null mean 0.37, p = 0.055. | Same pooling bias, in the null too. | A real result must beat the null, e.g. p < 0.05 (pre-registered). |
+
 ## To try
 - **Next step (decided from the run above):** replace generation with one forward pass per
   prompt and a probe trained on `train-main-v2` (see research notes). Time it on the
