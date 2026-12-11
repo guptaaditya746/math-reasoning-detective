@@ -17,3 +17,16 @@ Nothing here has run on a real model yet; the overnight smoke run is the first a
   (the whole run is capped at 3600 s).
 - Read the workshop reports after the awards (Dec 12) and copy the *ideas*, with credit.
 - Audit any feature for label leakage (an old `permutation_type` column leaked labels).
+
+## Research notes (checked 2026-12-11)
+- **A labelled training set now exists:** `aimo-interp/train-main-v2` (verified): 94 rows over
+  36 problems, 59 robust / 21 non-robust / 14 unlabelled, licence `other`. Labels follow a
+  public rule: robust iff `max_drop <= 0.10`, non-robust iff `>= 0.25`; 0.11-0.21 is left null.
+  The row count changed over time (82 -> 94), so pin the revision.
+- Idea: regress `max_drop` first, then threshold, instead of fitting a binary label to 80 rows.
+- Idea: reasoning effort as an explicit feature (gpt-oss has low/medium/high).
+- Idea: one forward pass per prompt (final-token hidden states, entropy) instead of
+  generation; the 3600 s cap covers the whole run.
+- Reported by an outside audit, not checked by us: a public paper, arXiv:2611.38628
+  ("Easy to Solve, Hard to Break?"), predicts robustness from probes trained on unlabelled problems.
+- The licence `other` means we should not bundle or redistribute the data without checking its terms.
