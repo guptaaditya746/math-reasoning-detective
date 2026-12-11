@@ -25,6 +25,7 @@ Nothing here has run on a real model yet; the overnight smoke run is the first a
 | --- | --- | --- |
 | One-hot model_id x effort alone gives AUC **0.32** on the real labels (0.09 on the 43 self rows), interval below 0.5. | Pooled out-of-fold AUC with tiny per-model counts: holding out a robust row lowers that model's training rate, so scores anti-correlate with labels. Its own permutation null averages 0.44. | Never read "distance from 0.5" alone; compare each set with its own null. |
 | Row-level label shuffling made random hidden states look significant (p = 0.02). | Labels are correlated within a problem; shuffling rows destroys that and makes the null too narrow. | Null for per-problem features: give each problem ANOTHER problem's feature vector, keep labels and metadata. Calibration test: 6 random seeds, at most 1 with p < 0.05. |
+| Picking the best of 36 layers on RANDOM features gives AUC 0.72-0.80 per model. | Maximum over many noisy curves. | The per-layer plot is labelled exploratory; only the pre-registered middle layer is tested. |
 | Random 2560-d hidden states: headline AUC 0.57, null mean 0.37, p = 0.055. | Same pooling bias, in the null too. | A real result must beat the null, e.g. p < 0.05 (pre-registered). |
 
 ## To try

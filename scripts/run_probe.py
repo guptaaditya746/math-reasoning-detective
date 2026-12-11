@@ -61,6 +61,8 @@ def main():
     parser.add_argument("--reader", default="Qwen/Qwen3.5-4B")
     parser.add_argument("--permutations", type=int, default=200)
     parser.add_argument("--repeats", type=int, default=5)
+    parser.add_argument("--no-layer-curves", action="store_true",
+                        help="Skip AUC at every layer of every cached model (exploratory, for the plots)")
     args = parser.parse_args()
 
     import pyarrow.parquet as pq
@@ -170,6 +172,23 @@ def main():
         run("own-model scalars + meta", np.hstack([own, sub_meta]), y=sub_labels, model="logistic",
             row_groups=sub_groups, reference=base, permute=shuffle_within_model)
 
+    layer_curves = {}
+    if not args.no_layer_curves:
+        print(f"\n{C['h']}▶ exploratory: AUC at every layer, each cached model as READER (no nulls; for plots){C['off']}")
+        for (model_id, effort), cache in sorted(caches.items()):
+            if effort != "default":
+                continue
+            index = [cache["index"][p] for p in problems]
+            stack = cache["hidden"][index]
+            curve = []
+            for layer in range(1, stack.shape[1]):
+                result, _ = evaluate(f"{model_id} L{layer}", stack[:, layer, :], labels, groups, model="ridge",
+                                     repeats=2)
+                curve.append(result["auc"])
+            layer_curves[model_id] = curve
+            best = max(range(len(curve)), key=lambda i: curve[i])
+            print(f"  {model_id:42s} {len(curve)} layers; best L{best + 1} AUC {curve[best]:.3f} (optimistic: picked after looking)")
+
     if timing:
         print(f"\n{C['h']}▶ forward-pass timing vs the 3600 s whole-run cap{C['off']}")
         for t in timing:
@@ -178,7 +197,7 @@ def main():
 
     report = {"rows": len(rows), "labelled": len(labelled), "problems": len(group_ids),
               "robust_rate": float(np.mean(labelled)), "label_rule_mismatches": mismatches,
-              "reader": args.reader, "results": results, "timing": timing,
+              "reader": args.reader, "results": results, "timing": timing, "layer_curves": layer_curves,
               "note": "Grouped-by-problem CV on 80 labelled rows. Learning experiment; not a competition score."}
     (out / "report.json").write_text(json.dumps(report, indent=2))
     lines = ["| feature set | model | rows | AUC | bootstrap 95% | null mean | null 95th | perm p |",
