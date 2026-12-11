@@ -29,4 +29,12 @@ Nothing here has run on a real model yet; the overnight smoke run is the first a
   generation; the 3600 s cap covers the whole run.
 - Reported by an outside audit, not checked by us: a public paper, arXiv:2611.38628
   ("Easy to Solve, Hard to Break?"), predicts robustness from probes trained on unlabelled problems.
-- The licence `other` means we should not bundle or redistribute the data without checking its terms.
+- Licence is `other`: fine to use locally; do not commit the data into the public repo.
+
+## Working rules (decided 2026-12-11)
+- These repos are for private learning, so licences do not block *local* experiments:
+  third-party adapters, datasets and published methods may be used on the user's machine.
+- Attribution is still kept for anything reused.
+- The repos are public, so third-party code, weights and data are **not committed**; scripts
+  download them at run time. Results built on borrowed or contaminated parts are labelled
+  as learning experiments, never as leaderboard-style numbers.
