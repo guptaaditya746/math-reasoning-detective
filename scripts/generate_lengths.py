@@ -17,6 +17,7 @@ skipped, so an interrupted run resumes. --time-budget stops cleanly after that m
 """
 import argparse
 import json
+import os
 import pathlib
 import sys
 import time
@@ -122,12 +123,16 @@ def main(argv=None):
           f"{args.max_new_tokens} tokens, batch {args.batch_size}{C['off']}", flush=True)
     if not todo:
         return 0
+    # CPU dry run of the cluster driver only: load a tiny stand-in, keep the real model's file name.
+    weights = os.environ.get("DRY_RUN_MODEL_OVERRIDE") or args.model
+    if weights != args.model:
+        print(f"{C['warn']}DRY RUN: loading {weights} in place of {args.model}; outputs are not results{C['off']}")
     started = time.time()
-    tokenizer = AutoTokenizer.from_pretrained(args.model, local_files_only=args.offline, padding_side="left")
+    tokenizer = AutoTokenizer.from_pretrained(weights, local_files_only=args.offline, padding_side="left")
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
     dtype = {"bf16": torch.bfloat16, "fp16": torch.float16, "fp32": torch.float32}[args.dtype]
-    model = AutoModelForCausalLM.from_pretrained(args.model, dtype=dtype, device_map="auto",
+    model = AutoModelForCausalLM.from_pretrained(weights, dtype=dtype, device_map="auto",
                                                  local_files_only=args.offline).eval()
     eos = model.generation_config.eos_token_id
     eos_ids = set([eos] if isinstance(eos, int) else list(eos or [tokenizer.eos_token_id]))
@@ -153,6 +158,11 @@ def main(argv=None):
             texts = tokenizer.batch_decode(generated, skip_special_tokens=True)
             for (problem, _), row, text in zip(batch, generated.tolist(), texts):
                 length, terminated = trim(row, eos_ids, pad_id)
+                if weights != args.model:  # DRY RUN ONLY: a random tiny model never stops, so fake a stop
+                    import zlib  # point (seeded by the problem) to give the probe some length variation
+
+                    stop = 1 + zlib.crc32(problem["problem"].encode()) % args.max_new_tokens
+                    length, terminated = min(length, stop), stop < length or terminated
                 boxed = last_boxed(text)
                 record = {"problem": problem["problem"], "new_tokens": length, "terminated": terminated,
                           "boxed": boxed, "cap": args.max_new_tokens}

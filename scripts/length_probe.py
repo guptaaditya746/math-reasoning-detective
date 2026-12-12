@@ -154,6 +154,12 @@ def main(argv=None):
         train = [p for p in math_cache["problems"] if p in gens]
         X = math_cache["hidden"][[math_cache["index"][p] for p in train], layer, :]
         y = np.log(np.array([max(1, gens[p]["new_tokens"]) for p in train], dtype=float))
+        if len(y) < 10 or not np.ptp(y) > 0:
+            # e.g. every MATH generation hit the cap (likely for long reasoners at 4K): no length
+            # signal to learn. Skip this model instead of crashing the whole test (found by the dry run).
+            print(f"  {C['warn']}skip {model}: {len(y)} MATH generations, no length variation under the cap{C['off']}")
+            report["models"][model] = {"math_problems": len(y), "skipped": "no length variation under the cap"}
+            continue
         r2, lam, cv_pred = choose_lambda(X, y)
         model_rows = [r for r in rows if r["model_id"] == model and r["reasoning_effort"] == "default"
                       and label_from_max_drop(r["max_drop"]) is not None and r["problem"] in off_cache["index"]]
@@ -183,7 +189,10 @@ def main(argv=None):
 
     if not test_scores:
         print(f"{C['err']}✘ no test rows: nothing to evaluate{C['off']}")
+        report["verdict"] = "INCONCLUSIVE: no test rows (no model had MATH features, generations and length variation)"
         (out / "report.json").write_text(json.dumps(report, indent=2))
+        (out / "report.md").write_text("# Length probe (pre-registered)\n\n**" + report["verdict"] + "**\n\n"
+                                       + "\n".join(f"- {m}: {i}" for m, i in report["models"].items()) + "\n")
         return 1
     labels = np.array(test_labels)
     scores = zscore_by(test_scores, test_models)
@@ -237,8 +246,9 @@ def main(argv=None):
               for n, c in report["controls"].items()]
     lines += ["", "| model | MATH n | CV R² | CV ρ | finished under cap | official rows | AUC |",
               "| --- | --- | --- | --- | --- | --- | --- |"]
-    lines += [f"| {m} | {i['math_problems']} | {i['cv_r2']} | {i['cv_spearman']} | {i['finished_under_cap']} | "
-              f"{i['official_rows']} | {report['per_model_auc'].get(m)} |" for m, i in report["models"].items()]
+    lines += [f"| {m} | {i['math_problems']} | {i.get('cv_r2', i.get('skipped'))} | {i.get('cv_spearman', '')} | "
+              f"{i.get('finished_under_cap', '')} | {i.get('official_rows', 0)} | {report['per_model_auc'].get(m)} |"
+              for m, i in report["models"].items()]
     (out / "report.md").write_text("\n".join(lines) + "\n")
     print(f"{C['ok']}✔ {out / 'report.md'}{C['off']}")
     return 0

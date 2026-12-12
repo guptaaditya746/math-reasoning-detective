@@ -19,6 +19,7 @@ projects how many prompts fit in that cap. Needs a GPU and the model in the HF c
 """
 import argparse
 import json
+import os
 import pathlib
 import sys
 import time
@@ -84,10 +85,14 @@ def main():
     name = safe_name(args.model, args.effort) + args.name_suffix
     print(f"{C['step']}▶ {args.model} (effort {args.effort}): {len(problems)} problems{C['off']}", flush=True)
 
+    # CPU dry run of the cluster driver only: load a tiny stand-in, keep the real model's file name.
+    weights = os.environ.get("DRY_RUN_MODEL_OVERRIDE") or args.model
+    if weights != args.model:
+        print(f"{C['warn']}DRY RUN: loading {weights} in place of {args.model}; outputs are not results{C['off']}")
     started = time.time()
-    tokenizer = AutoTokenizer.from_pretrained(args.model, local_files_only=args.offline)
+    tokenizer = AutoTokenizer.from_pretrained(weights, local_files_only=args.offline)
     model = AutoModelForCausalLM.from_pretrained(
-        args.model, dtype={"bf16": torch.bfloat16, "fp16": torch.float16, "fp32": torch.float32}[args.dtype],
+        weights, dtype={"bf16": torch.bfloat16, "fp16": torch.float16, "fp32": torch.float32}[args.dtype],
         device_map="auto", local_files_only=args.offline).eval()
     if torch.cuda.is_available():
         torch.cuda.synchronize()

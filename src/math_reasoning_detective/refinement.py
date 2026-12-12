@@ -92,11 +92,13 @@ def study(kind, out, data, **_):
                 inputs.append(f["hidden"][order].astype(float))
     if not np.isfinite(inputs).all():
         raise ValueError("nonfinite reader state")
-    scores = (
-        transfer(out / "math", inputs[0])
-        if kind == "termination"
-        else signal(kind, np.array(inputs) if kind == "consensus" else inputs[0])
-    )
+    if kind == "termination":
+        try:
+            scores = transfer(out / "math", inputs[0])
+        except ValueError as error:  # a missing prerequisite is inconclusive, not a crash
+            return {"n": 0, "unit": "problems", "context": f"Termination ridge unavailable: {error}"}
+    else:
+        scores = signal(kind, np.array(inputs) if kind == "consensus" else inputs[0])
     if not np.isfinite(scores).all():
         raise ValueError("nonfinite probe score")
     edges, pairs = contrasts(rows, problems, scores)

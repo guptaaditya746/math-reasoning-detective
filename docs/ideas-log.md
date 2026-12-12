@@ -111,3 +111,19 @@ AUC ≤ .5, a tie/loss against any matched no-fit control, or a nonpositive
 
 The controls include reader length and natural completion, plus matched own
 model controls when present. R6 should check independent perturbations.
+
+## R6 • 2026-12-12 • label-structure tests, CPU only
+
+The CPU dry run of the cluster driver (physics-through-ai-eyes `cluster/dry_run.sh`, tiny random
+Qwen2 in place of each reader) found two integration bugs here, both fixed: `length_probe.py`
+crashed (NumPy shape error) when every MATH generation of a model hit the cap, which would have
+killed M3 for all models; `math_termination` raised instead of reporting inconclusive.
+
+Two new tests, own Bonferroni family of 12 slots (raw p < .00417; R5 rules unchanged):
+
+- `math_shared`: fragility is a property of the problem. Score each labelled row by the mean
+  max_drop of OTHER models on the same problem; must beat shorter text and pass a within-model
+  permutation test. A pass sets a ceiling-like reference for any problem-only probe; a failure
+  says robustness labels are mostly model-specific (or noise).
+- `math_effort`: more test-time compute buys robustness. gpt-oss medium vs high effort on the
+  same problems, exact sign-flip test; fewer than ten paired problems is inconclusive.
