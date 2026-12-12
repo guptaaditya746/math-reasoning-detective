@@ -51,7 +51,7 @@ python scripts/run_probe.py --help         # probes, nulls, bootstrap CIs (CPU)
 ## Layout
 
 ```
-src/math_reasoning_detective/   probe statistics, H22 answer-agreement rule, perturbations
+src/math_reasoning_detective/   probe statistics, answer-agreement rule, rewrites
 scripts/                        feature extraction, probes, run-3 length probe
 submission/                     are_robust() entry point and ZIP builder
 docs/                           figures, ideas log, research note
