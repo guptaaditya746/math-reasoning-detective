@@ -59,3 +59,14 @@ Nothing here has run on a real model yet; the overnight smoke run is the first a
 - The repos are public, so third-party code, weights and data are **not committed**; scripts
   download them at run time. Results built on borrowed or contaminated parts are labelled
   as learning experiments, never as leaderboard-style numbers.
+
+## Run 20261211-201417 (2026-12-12, H100 NVL)
+
+| Idea | Outcome | Why / next |
+| --- | --- | --- |
+| HEADLINE: Qwen3.5-4B L16 + meta, ridge, grouped CV | Did not work: AUC 0.641, p = 0.144 | 80 labels; the signal, if any, is below detection |
+| Regress max_drop instead of the binary label | Borderline: AUC 0.691, p = 0.050 | Not significant after 9 tests. To try: pre-register max_drop regression as the next headline |
+| Reader scalars (surprisal, entropy) | p = 0.070 | Cheap; keep as a baseline |
+| Per-layer scan, 4 readers | Peak 0.80 (Olmo, early layer) | Within the best-of-36 range on random features (0.72–0.80): not evidence |
+| Forward-pass cost | 0.07–0.16 s/prompt | Fits the 3,600 s budget easily; compute is not the problem, labels are |
+| Next | — | More labels (generate our own robustness labels with variants), or a pooled multi-model probe |
