@@ -70,3 +70,7 @@ Nothing here has run on a real model yet; the overnight smoke run is the first a
 | Per-layer scan, 4 readers | Peak 0.80 (Olmo, early layer) | Within the best-of-36 range on random features (0.72–0.80): not evidence |
 | Forward-pass cost | 0.07–0.16 s/prompt | Fits the 3,600 s budget easily; compute is not the problem, labels are |
 | Next | — | More labels (generate our own robustness labels with variants), or a pooled multi-model probe |
+
+## Open question (2026-12-12)
+
+The train-main-v2 dataset card reports 82 rows / 71 labelled; our pinned revision (fa8af758) had 94 / 80. Before the next official test, record which revision and row set it uses. Research note: `docs/research/2026-12-12-aimo-robustness.md`.
