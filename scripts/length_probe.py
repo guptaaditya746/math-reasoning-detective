@@ -15,7 +15,7 @@ PRE-REGISTERED (fixed before the run, 2026-12-12):
   * test rows: every official labelled row whose model_id has MATH features (default effort);
   * statistic: pooled AUC for non-robust; one-sided permutation p, problems shuffled WITHIN
     each model (the mapping problem -> score is permuted, labels stay);
-  * success: p < 0.05 AND AUC above every control below. AUC < 0.5 is a sign flip = failure.
+  * success: Bonferroni p < 0.05 (10 slots) AND AUC above every control below. AUC < 0.5 is a sign flip = failure.
 Controls, same test, no fitting: problem character length; generated length on the official
 problem (one capped sample); not finishing under the cap.
 """
@@ -191,7 +191,9 @@ def main(argv=None):
     report["headline"] = {"auc_nonrobust": round(float(headline_auc), 3), "perm_p": round(float(headline_p), 4),
                           "rows": len(labels), "nonrobust": int(labels.sum()),
                           "problems": len(set(test_problems)), "models": sorted(set(test_models))}
+    report["headline"]["adjusted_p"] = min(1.,10*headline_p)
     report["controls"] = {}
+    exact_controls = []
     for name, values in controls.items():
         values = np.array(values, dtype=float)
         keep = ~np.isnan(values)
@@ -202,21 +204,24 @@ def main(argv=None):
         z = zscore_by(values[keep], [test_models[i] for i in idx])  # ties stay ties (AUC counts them as 0.5)
         a, p = within_model_permutation_p(z, labels[keep], [test_models[i] for i in idx],
                                           [test_problems[i] for i in idx], args.permutations)
-        report["controls"][name] = {"auc_nonrobust": round(float(a), 3), "perm_p": round(float(p), 4), "rows": int(keep.sum())}
+        exact_controls.append(a)
+        report["controls"][name] = {"auc_nonrobust": round(float(a), 3), "perm_p": round(float(p), 4), "adjusted_p": min(1., 10*p), "rows": int(keep.sum())}
     report["per_model_auc"] = {m: (round(float(auc(scores[[i for i, x in enumerate(test_models) if x == m]],
                                                       labels[[i for i, x in enumerate(test_models) if x == m]])), 3)
                                    if len(set(labels[[i for i, x in enumerate(test_models) if x == m]])) > 1 else None)
                                for m in sorted(set(test_models))}
     best_control = max([c["auc_nonrobust"] for c in report["controls"].values() if c] or [0.5])
     h = report["headline"]
-    if h["auc_nonrobust"] < 0.5:
+    if headline_auc < 0.5:
         verdict = "FAILED: sign flip (longer predicted reasoning went with ROBUST rows)"
-    elif h["perm_p"] < 0.05 and h["auc_nonrobust"] > best_control:
+    elif len(exact_controls) != 3 or any(c["rows"] != len(labels) for c in report["controls"].values()):
+        verdict = "INCONCLUSIVE: incomplete control coverage"
+    elif headline_p < .005 and headline_auc > max(exact_controls or [.5]) and h["auc_nonrobust"] > best_control:
         verdict = "WORKED by the pre-registered rule"
-    elif h["perm_p"] < 0.05:
+    elif headline_p < .005:
         verdict = "NOT ENOUGH: significant, but a no-fit control is as good"
     else:
-        verdict = "DID NOT WORK: not significant"
+        verdict = "DID NOT WORK: not significant after ten-slot Bonferroni"
     report["verdict"] = verdict
     colour = C["ok"] if verdict.startswith("WORKED") else C["warn"]
     print(f"{colour}  HEADLINE AUC {h['auc_nonrobust']:.3f}, permutation p {h['perm_p']:.4f} "
@@ -226,7 +231,7 @@ def main(argv=None):
     (out / "report.json").write_text(json.dumps(report, indent=2))
     lines = ["# Length probe (pre-registered)", "", f"**{verdict}**", "",
              f"Headline AUC (non-robust) {h['auc_nonrobust']}, permutation p {h['perm_p']}, "
-             f"{h['rows']} rows / {h['problems']} problems / {len(h['models'])} models.", "",
+             f"adjusted p {h['adjusted_p']:.5f}, {h['rows']} rows / {h['problems']} problems / {len(h['models'])} models.", "",
              "| control | AUC | p |", "| --- | --- | --- |"]
     lines += [f"| {n} | {c['auc_nonrobust']} | {c['perm_p']} |" if c else f"| {n} | n/a | n/a |"
               for n, c in report["controls"].items()]

@@ -93,3 +93,21 @@ for AUC gain is ≤ 0. Transductive scores condition on the fixed prompt corpus.
 - `math_consensus` tests whether low dispersion of final-entropy percentile ranks across four readers signals robust problems.
 
 No real AIMO result yet. Next use independent reference prompts to remove dependence on the evaluation corpus.
+
+## R5 • 2026-12-12 • CPU fixtures only
+
+Repaired turn, density and consensus. All six stratified probes now shuffle
+problem scores 10,000 times within model while keeping efforts together. Fail
+for raw p ≥ .005 (10-slot Bonferroni including M3 and three controls), robust
+AUC ≤ .5, a tie/loss against any matched no-fit control, or a nonpositive
+98.33% lower bound vs shorter text. Missing Qwen control coverage is inconclusive.
+
+- `math_efficiency` predicts that a direct quarter-to-three-quarter residual
+  path signals robustness. Unlike turn, this measures the full path.
+- `math_neighbours` predicts that retaining cosine neighbours across depth
+  signals stable representation. Five neighbours fixed in advance.
+- `math_termination` predicts that a midpoint ridge trained on MATH completion
+  transfers to AIMO. This predicts the censoring event, not token count.
+
+The controls include reader length and natural completion, plus matched own
+model controls when present. R6 should check independent perturbations.
