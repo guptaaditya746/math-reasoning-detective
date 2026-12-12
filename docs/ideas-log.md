@@ -81,3 +81,15 @@ The train-main-v2 dataset card reports 82 rows / 71 labelled; our pinned revisio
 - `scripts/length_probe.py`: ridge on the mid-layer prompt state → log reasoning length, trained on MATH only (no robustness labels). ONE pre-registered test on the official rows: within-model permutation (problems shuffled inside each model), 10,000 reps, success needs p < 0.05 AND beating every no-fit control; AUC < 0.5 is a failure (sign flip). Controls: problem length, generated length on the official problem, not finishing under the cap.
 - Lesson from testing: never break ties by row order in a control (it injects order as signal); a constant control must score 0.5.
 - Synthetic checks: a planted length signal is found (AUC 0.87, p 0.002); three no-signal worlds are not called a success.
+
+## Refinement R4 • 2026-12-12 • implemented, fixtures only
+
+No-fit signals, tested against shorter prompt text within model and effort.
+Each fails if AUC ≤ 0.5 or the paired 98.33% problem bootstrap lower endpoint
+for AUC gain is ≤ 0. Transductive scores condition on the fixed prompt corpus.
+
+- `math_turn` tests whether consistent directions of consecutive middle-layer Qwen residual updates indicate stable computation.
+- `math_density` tests whether Qwen middle-layer representations close to the other prompts by mean cosine indicate familiar problems.
+- `math_consensus` tests whether low dispersion of final-entropy percentile ranks across four readers signals robust problems.
+
+No real AIMO result yet. Next use independent reference prompts to remove dependence on the evaluation corpus.
