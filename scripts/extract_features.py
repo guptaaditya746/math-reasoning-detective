@@ -55,12 +55,14 @@ def build_prompt(tokenizer, problem, effort):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--data", required=True, help="train-main-v2 parquet")
+    parser.add_argument("--data", required=True, help="train-main-v2 parquet, or a .jsonl/.json list with a problem field")
     parser.add_argument("--model", required=True)
     parser.add_argument("--effort", default="default")
     parser.add_argument("--out", required=True)
     parser.add_argument("--limit", type=int, help="Only the first N problems (timing check)")
     parser.add_argument("--offline", action="store_true", help="local_files_only, as the official runtime")
+    parser.add_argument("--dtype", default="bf16", choices=["bf16", "fp16", "fp32"])
+    parser.add_argument("--name-suffix", default="", help="added to the output file name, e.g. __math")
     args = parser.parse_args()
 
     import numpy as np
@@ -68,18 +70,25 @@ def main():
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    problems = unique_problems(pq.read_table(args.data).to_pylist())
+    if args.data.endswith(".parquet"):
+        rows = pq.read_table(args.data).to_pylist()
+    elif args.data.endswith(".jsonl"):
+        rows = [json.loads(line) for line in pathlib.Path(args.data).read_text(encoding="utf-8").splitlines() if line.strip()]
+    else:
+        rows = json.loads(pathlib.Path(args.data).read_text(encoding="utf-8"))
+    problems = unique_problems(rows)
     if args.limit:
         problems = problems[: args.limit]
     out = pathlib.Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    name = safe_name(args.model, args.effort)
+    name = safe_name(args.model, args.effort) + args.name_suffix
     print(f"{C['step']}▶ {args.model} (effort {args.effort}): {len(problems)} problems{C['off']}", flush=True)
 
     started = time.time()
     tokenizer = AutoTokenizer.from_pretrained(args.model, local_files_only=args.offline)
     model = AutoModelForCausalLM.from_pretrained(
-        args.model, dtype=torch.bfloat16, device_map="auto", local_files_only=args.offline).eval()
+        args.model, dtype={"bf16": torch.bfloat16, "fp16": torch.float16, "fp32": torch.float32}[args.dtype],
+        device_map="auto", local_files_only=args.offline).eval()
     if torch.cuda.is_available():
         torch.cuda.synchronize()
     load_seconds = time.time() - started

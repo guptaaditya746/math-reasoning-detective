@@ -74,3 +74,10 @@ Nothing here has run on a real model yet; the overnight smoke run is the first a
 ## Open question (2026-12-12)
 
 The train-main-v2 dataset card reports 82 rows / 71 labelled; our pinned revision (fa8af758) had 94 / 80. Before the next official test, record which revision and row set it uses. Research note: `docs/research/2026-12-12-aimo-robustness.md`.
+
+## Built for run 3 (2026-12-12, CPU-tested only)
+- `scripts/generate_lengths.py`: one capped sample per problem (T 1.0, top-k 40, top-p 0.95, the organisers' label settings); records reasoning length, natural termination and (for MATH) correctness. Ran end to end on a tiny random model on CPU.
+- `scripts/prepare_math.py`: 300 seeded MATH level-5 problems, official problems removed.
+- `scripts/length_probe.py`: ridge on the mid-layer prompt state → log reasoning length, trained on MATH only (no robustness labels). ONE pre-registered test on the official rows: within-model permutation (problems shuffled inside each model), 10,000 reps, success needs p < 0.05 AND beating every no-fit control; AUC < 0.5 is a failure (sign flip). Controls: problem length, generated length on the official problem, not finishing under the cap.
+- Lesson from testing: never break ties by row order in a control (it injects order as signal); a constant control must score 0.5.
+- Synthetic checks: a planted length signal is found (AUC 0.87, p 0.002); three no-signal worlds are not called a success.
