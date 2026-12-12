@@ -24,6 +24,14 @@ The participant repository reports mostly negative findings on its small public 
 
 The public log found this rule close to chance on its small label set; our own runs could not score it in time (see Results). Attribution is in [NOTICE.md](NOTICE.md).
 
+## Study conclusion
+
+**Closed (12 Dec 2026).** Negative result: no forward-pass probe beat its calibrated permutation null on 80 public labels (headline p = 0.144), and two CPU follow-ups on public labels also failed their pre-registered rules. The run-3 reasoning-length probe is built and tested but was never executed.
+
+![Study conclusion: four panels of measured results](https://raw.githubusercontent.com/guptaaditya746/physics-through-ai-eyes/main/docs/figures/study_conclusion.png)
+
+Full write-up, including what run 3 was expected to show (expectations, not measurements): [STUDY_CONCLUSION.md](https://github.com/guptaaditya746/physics-through-ai-eyes/blob/main/STUDY_CONCLUSION.md).
+
 ## Results: forward-pass robustness probe (run 20261211-201417, 1× H100 NVL)
 
 **Hypothesis.** Robustness to rephrasing is readable from a single forward pass over the problem text, without sampling.

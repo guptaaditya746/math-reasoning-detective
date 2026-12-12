@@ -1,6 +1,6 @@
 # Ideas log (AIMO Interpretability)
 
-Nothing here has run on a real model yet; the overnight smoke run is the first attempt.
+Run `20261211-201417` (1× H100 NVL) is the only executed GPU run. The study is closed; see the end of this log.
 
 ## Tried: worked
 (none yet)
@@ -127,3 +127,13 @@ Two new tests, own Bonferroni family of 12 slots (raw p < .00417; R5 rules uncha
   says robustness labels are mostly model-specific (or noise).
 - `math_effort`: more test-time compute buys robustness. gpt-oss medium vs high effort on the
   same problems, exact sign-flip test; fewer than ten paired problems is inconclusive.
+
+
+## Study closed (2026-12-12)
+
+The study ends here. Run `20261211-201417` is the only executed GPU run; run 3 was built, unit-tested,
+dry-run on CPU and smoke-tested on a Kaggle T4, but never executed, because no GPU allocation was
+available. Its pre-registered rules stay in `cluster/NEXT_RUN_PLAN.md` (physics repo) as a ready
+protocol. What each run-3 experiment was expected to show, with the basis for each expectation, is in
+[STUDY_CONCLUSION.md](https://github.com/guptaaditya746/physics-through-ai-eyes/blob/main/STUDY_CONCLUSION.md).
+Those are expectations, not results. No result in this repo was produced without running it.
