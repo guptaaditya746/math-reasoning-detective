@@ -136,6 +136,8 @@ Over 20 more noise studies the best layer averages 0.75.
 
 - **In the real run:** the best layer has AUC 0.80. It is layer 4 of 32 in Olmo-3-7B, and the best of 128 layers over four models.
 - **We never ran the fair best-of-all test on the real features.** So we do not say "0.80 is proven luck". We say "0.80 is not evidence".
+- **The same code gives slightly different numbers on another CPU.** On an old CPU type one of the 36 layers moved by 0.066, because two penalties were
+  almost tied and rounding tipped the choice. The two reported layers moved by less than 0.001. GitHub's check found this, my machine did not.
 - In the made-up data the layers are independent. Real neighbouring layers are alike, so the real effect may be smaller.
 
 ### 3g. Pre-registration
