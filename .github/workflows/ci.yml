@@ -8,6 +8,9 @@ on:
 permissions:
   contents: read
 
+env:
+  OPENBLAS_NUM_THREADS: "1"  # small matrices: many threads are much slower
+
 jobs:
   test:
     runs-on: ubuntu-latest
