@@ -1,0 +1,20 @@
+{
+  "note": "MADE-UP noise data. Every alarm is false; a correct test gives about 0.05.",
+  "studies": 300,
+  "permutations": 99,
+  "mean_auc_on_noise": 0.477527809858553,
+  "shuffle_rows": {
+    "false_alarm_rate": 0.10666666666666667,
+    "ci95": [
+      0.07173521972862551,
+      0.14159811360470784
+    ]
+  },
+  "shuffle_problems": {
+    "false_alarm_rate": 0.05333333333333334,
+    "ci95": [
+      0.027906437104106858,
+      0.07876022956255982
+    ]
+  }
+}

@@ -137,3 +137,13 @@ available. Its pre-registered rules stay in `cluster/NEXT_RUN_PLAN.md` (physics 
 protocol. What each run-3 experiment was expected to show, with the basis for each expectation, is in
 [STUDY_CONCLUSION.md](https://github.com/guptaaditya746/physics-through-ai-eyes/blob/main/STUDY_CONCLUSION.md).
 Those are expectations, not results. No result in this repo was produced without running it.
+
+## Repository clean-up (2026-12-28, CPU, no new study result)
+
+- Result files copied into `results/`, so every number in the README traces to this repo.
+- `scripts/null_calibration.py` repeats the row-shuffle check on 300 made-up noise studies: 10.7% false
+  alarms for shuffled rows, 5.3% for shuffled problems. The older single value (p = 0.02) was never saved as a file.
+- Correction: the exploratory peak of 0.80 is the best of Olmo's 32 layers (128 layers over four readers), not of 36.
+- Fixed: `rename_symbols` could rename a symbol in one formula and not in another; `score_problem` crashed on an
+  unfinished sample in the short form; `are_robust` ignored effort "high"; `kedro run` needed `conf/local`.
+  None of them touches a reported result: the probe uses none of this code.

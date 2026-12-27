@@ -1,0 +1,92 @@
+{
+  "note": "Aggregates of the two R6 tests on public labels (CPU). The 13 per-problem differences of math_effort were removed; only their signs are counted.",
+  "math_shared": {
+    "unit": "problems",
+    "direction": 1,
+    "panel": {
+      "title": "Observed AUC vs permutation null",
+      "xlabel": "Stratified AUC",
+      "reference": 0.5,
+      "labels": [
+        "Observed",
+        "Null 2.5%",
+        "Null 97.5%"
+      ],
+      "values": [
+        0.9696969696969697,
+        0.2803030303030303,
+        0.7196969696969697
+      ]
+    },
+    "names": [
+      "Shorter text",
+      "Other models' drop"
+    ],
+    "metric": "Stratified AUC",
+    "permutation_p": 9.999000099990002e-05,
+    "adjusted_p": 0.0011998800119988001,
+    "null95": [
+      0.2803030303030303,
+      0.7196969696969697
+    ],
+    "gates": {
+      "AUC > 0.5": true,
+      "permutation p < 0.00417": true
+    },
+    "diagnostics": {
+      "labelled_rows_scored": 61,
+      "labelled_rows": 80
+    },
+    "context": "AIMO fa8af758 \u2022 61 labelled rows with another model's label \u2022 within-stratum pairs",
+    "level": 98.33,
+    "n": 15,
+    "means": [
+      0.48484848484848486,
+      0.9696969696969697
+    ],
+    "ci": [
+      -0.5,
+      0.953659259259261
+    ],
+    "delta": 0.48484848484848486,
+    "draws": 5945,
+    "status": "failed"
+  },
+  "math_effort": {
+    "unit": "problems",
+    "direction": -1,
+    "names": [
+      "Medium effort",
+      "High effort"
+    ],
+    "metric": "max_drop",
+    "permutation_p": 0.119140625,
+    "adjusted_p": 1.0,
+    "gates": {
+      "exact sign-flip p < 0.00417": false
+    },
+    "diagnostics": {
+      "low_vs_high_n": 7,
+      "low_vs_high_mean_difference": 0.06285714285714286
+    },
+    "context": "AIMO fa8af758 \u2022 gpt-oss medium vs high \u2022 13 problems \u2022 exact sign flips",
+    "level": 98.33,
+    "n": 13,
+    "means": [
+      0.10076923076923078,
+      0.07230769230769231
+    ],
+    "ci": [
+      -0.016923076923076905,
+      0.08
+    ],
+    "delta": 0.02846153846153847,
+    "draws": 6000,
+    "status": "failed",
+    "differences_summary": {
+      "positive": 8,
+      "zero": 3,
+      "negative": 2
+    }
+  }
+}

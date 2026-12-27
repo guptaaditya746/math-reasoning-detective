@@ -1,0 +1,276 @@
+{
+  "note": "Own problem, ILLUSTRATIVE answers typed by hand (no model was run). Rewrites and outputs are real output of this repo's code.",
+  "problem": "A gardener plants $n$ tulips. In rows of 7, there are 3 left over. In rows of 5, there are 2 left over. Find the smallest positive $n$.",
+  "true_answer": "17",
+  "rewrites": {
+    "rephrase": [
+      "Find the smallest positive $n$ such that $n$ tulips leave 3 over when planted in rows of 7, and 2 over when planted in rows of 5."
+    ],
+    "rename": [
+      "A gardener plants $s$ tulips. In rows of 7, there are 3 left over. In rows of 5, there are 2 left over. Find the smallest positive $s$."
+    ],
+    "typos": [
+      "A gradener plants $n$ tulips. In rows of 7, three are 3 left over. In rows of 5, there are 2 left over. Find the smallest poistive $n$.",
+      "A gadrener plants $n$ tulips. In rows of 7, tehre are 3 left over. In rows of 5, there are 2 left over. Find the smallest postiive $n$."
+    ],
+    "distract": [
+      "A gardener plants $n$ tulips. In rows of 7, there are 3 left over. In rows of 5, there are 2 left over. Find the smallest positive $n$. A friend mentioned that this kind of question often appears in classroom contests.",
+      "A gardener plants $n$ tulips. In rows of 7, there are 3 left over. In rows of 5, there are 2 left over. Find the smallest positive $n$. Note that the weather was pleasant on the day this problem was first written down."
+    ]
+  },
+  "cases": {
+    "fragile": {
+      "original_answers": [
+        "17",
+        "17",
+        "17",
+        "52"
+      ],
+      "perturbation_answers": {
+        "rephrase": [
+          [
+            "17",
+            "17"
+          ]
+        ],
+        "rename": [
+          [
+            "52",
+            "52"
+          ]
+        ],
+        "typos": [
+          [
+            "52",
+            "52"
+          ],
+          [
+            "52",
+            null
+          ]
+        ],
+        "distract": [
+          [
+            "52",
+            "52"
+          ],
+          [
+            "52",
+            "52"
+          ]
+        ]
+      },
+      "output": {
+        "robust": false,
+        "spurious_score": 0.625,
+        "original_self_consistency": 0.75,
+        "perturbation_wrong_fraction": 0.8333333333333334,
+        "pseudo_gold": "17",
+        "families": {
+          "rephrase": {
+            "n_variants": 1,
+            "wrong_fraction": 0.0
+          },
+          "rename": {
+            "n_variants": 1,
+            "wrong_fraction": 1.0
+          },
+          "typos": {
+            "n_variants": 2,
+            "wrong_fraction": 1.0
+          },
+          "distract": {
+            "n_variants": 2,
+            "wrong_fraction": 1.0
+          }
+        },
+        "status": "scored with pseudo-gold self-consistency; not ground-truth accuracy"
+      }
+    },
+    "stable": {
+      "original_answers": [
+        "17",
+        "17",
+        "17",
+        "52"
+      ],
+      "perturbation_answers": {
+        "rephrase": [
+          [
+            "17",
+            "17"
+          ]
+        ],
+        "rename": [
+          [
+            "17",
+            "17"
+          ]
+        ],
+        "typos": [
+          [
+            "17",
+            "17"
+          ],
+          [
+            "52",
+            "52"
+          ]
+        ],
+        "distract": [
+          [
+            "17",
+            "17"
+          ],
+          [
+            "17",
+            null
+          ]
+        ]
+      },
+      "output": {
+        "robust": true,
+        "spurious_score": 0.125,
+        "original_self_consistency": 0.75,
+        "perturbation_wrong_fraction": 0.16666666666666666,
+        "pseudo_gold": "17",
+        "families": {
+          "rephrase": {
+            "n_variants": 1,
+            "wrong_fraction": 0.0
+          },
+          "rename": {
+            "n_variants": 1,
+            "wrong_fraction": 0.0
+          },
+          "typos": {
+            "n_variants": 2,
+            "wrong_fraction": 0.5
+          },
+          "distract": {
+            "n_variants": 2,
+            "wrong_fraction": 0.0
+          }
+        },
+        "status": "scored with pseudo-gold self-consistency; not ground-truth accuracy"
+      }
+    },
+    "always wrong": {
+      "original_answers": [
+        "52",
+        "52",
+        "52",
+        "52"
+      ],
+      "perturbation_answers": {
+        "rephrase": [
+          [
+            "52",
+            "52"
+          ]
+        ],
+        "rename": [
+          [
+            "52",
+            "52"
+          ]
+        ],
+        "typos": [
+          [
+            "52",
+            "52"
+          ],
+          [
+            "52",
+            "52"
+          ]
+        ],
+        "distract": [
+          [
+            "52",
+            "52"
+          ],
+          [
+            "52",
+            "52"
+          ]
+        ]
+      },
+      "output": {
+        "robust": true,
+        "spurious_score": 0.0,
+        "original_self_consistency": 1.0,
+        "perturbation_wrong_fraction": 0.0,
+        "pseudo_gold": "52",
+        "families": {
+          "rephrase": {
+            "n_variants": 1,
+            "wrong_fraction": 0.0
+          },
+          "rename": {
+            "n_variants": 1,
+            "wrong_fraction": 0.0
+          },
+          "typos": {
+            "n_variants": 2,
+            "wrong_fraction": 0.0
+          },
+          "distract": {
+            "n_variants": 2,
+            "wrong_fraction": 0.0
+          }
+        },
+        "status": "scored with pseudo-gold self-consistency; not ground-truth accuracy"
+      }
+    },
+    "unfinished": {
+      "original_answers": [
+        "17",
+        null,
+        null,
+        null
+      ],
+      "perturbation_answers": {
+        "rephrase": [
+          [
+            "17",
+            null
+          ]
+        ],
+        "rename": [
+          [
+            null,
+            null
+          ]
+        ],
+        "typos": [
+          [
+            null,
+            null
+          ],
+          [
+            null,
+            null
+          ]
+        ],
+        "distract": [
+          [
+            "52",
+            null
+          ],
+          [
+            null,
+            null
+          ]
+        ]
+      },
+      "output": {
+        "robust": true,
+        "spurious_score": null,
+        "original_self_consistency": null,
+        "perturbation_wrong_fraction": null,
+        "status": "no score: too few usable original or perturbed answers (neutral default)"
+      }
+    }
+  }
+}
