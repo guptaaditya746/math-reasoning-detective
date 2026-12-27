@@ -6,7 +6,13 @@ build-backend = "setuptools.build_meta"
 name = "math-reasoning-detective"
 version = "0.1.0"
 requires-python = ">=3.10"
-dependencies = ["kedro>=0.19,<1.0"]
+dependencies = ["kedro>=0.19,<1.0", "numpy>=1.24"]
+
+[project.optional-dependencies]
+demo = ["matplotlib>=3.7"]
+probe = ["pyarrow>=14"]
+gpu = ["pyarrow>=14", "huggingface_hub", "torch", "transformers"]
+dev = ["matplotlib>=3.7", "pyarrow>=14", "pytest>=8", "ruff>=0.9"]
 
 [tool.kedro]
 package_name = "math_reasoning_detective"
@@ -16,3 +22,14 @@ source_dir = "src"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 130
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]  # real mistakes only, no style rewrites
