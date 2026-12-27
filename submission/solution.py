@@ -10,9 +10,10 @@ the problems still to do. Samples past a problem's deadline are recorded as unfi
 and the problem falls back to the neutral default. Several samples are drawn per
 batched generate call to save time.
 
-Status: not run. Generation settings, budget handling and the neutral default are
-untested guesses; the public log reports that this rule scored near chance on its
-small label set, so expect a weak predictor, not a leaderboard entry.
+Status: run once on 8 easy smoke problems (see docs/ideas-log.md). At most 1 of 8 got a
+real score, because the reasoning did not finish in time; the rest got the neutral
+default. Never scored on the official labels. The public log reports that this rule was
+near chance on its small label set, so expect a weak predictor, not a leaderboard entry.
 """
 import os
 import time
@@ -40,15 +41,18 @@ def _load(model_id):
     return torch, tokenizer, model
 
 
+def _template_options(reasoning_effort):
+    """Pass every named effort on; chat templates without the option ignore it."""
+    return {"reasoning_effort": reasoning_effort} if reasoning_effort in ("low", "medium", "high") else {}
+
+
 def _make_generators(model_id, reasoning_effort="default"):
     torch, tokenizer, model = _load(model_id)
     stop_ids = {tokenizer.eos_token_id}
     extra = getattr(model.generation_config, "eos_token_id", None)
     stop_ids.update([extra] if isinstance(extra, int) else (extra or []))
     stop_ids.discard(None)
-    template_options = {}
-    if reasoning_effort in ("low", "medium"):
-        template_options["reasoning_effort"] = reasoning_effort  # ignored by templates without it
+    template_options = _template_options(reasoning_effort)
 
     def generate_many(problem, count, max_time=None):
         messages = [{"role": "user", "content": problem + "\n\nPut the final answer in \\boxed{}."}]

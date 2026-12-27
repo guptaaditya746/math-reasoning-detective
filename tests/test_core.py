@@ -1,4 +1,7 @@
-"""Pure-Python checks, written without being run."""
+"""Pure-Python checks of the answer parser, the rewrites and the H22 rule."""
+import pathlib
+import sys
+
 from math_reasoning_detective.answers import extract_answer
 from math_reasoning_detective.h22_rule import score_problem
 from math_reasoning_detective.perturbations import numbers_preserved, rename_symbols, rule_perturbations
@@ -71,3 +74,39 @@ def test_generate_many_is_used_for_batches():
         original_samples=3, samples_per_perturbation=2, generate_many=many,
     )
     assert seen == [("Compute 1+2.", 3), ("Add 1 and 2.", 2)]
+
+
+def test_rename_is_the_same_in_every_formula():
+    # `ax` is a product, so its x cannot be renamed; renaming only the second x changes the problem.
+    assert rename_symbols("Given $ax = 6$ and $x > 1$, find a value.") is None
+    assert rename_symbols("Let $x > 1$ and $x + y = 6$.") == "Let $u > 1$ and $u + v = 6$."
+    assert rename_symbols("Let $x > 1$ and $uv = 6$.") is None  # x must not become the u in uv
+
+
+def test_unfinished_sample_in_flat_shorthand_is_excluded():
+    result = score_problem(["7", "7"], {"typos": ["7", None, "7", "8"]})
+    assert result["families"]["typos"]["n_variants"] == 3
+
+
+def test_every_reasoning_effort_reaches_the_chat_template():
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "submission"))
+    from solution import _template_options
+    for effort in ("low", "medium", "high"):
+        assert _template_options(effort) == {"reasoning_effort": effort}
+    assert _template_options("default") == {}
+
+
+def test_kedro_example_pipeline_runs():
+    import yaml
+    from kedro.io import DataCatalog, MemoryDataset
+    from kedro.runner import SequentialRunner
+
+    from math_reasoning_detective.pipeline_registry import register_pipelines
+    root = pathlib.Path(__file__).resolve().parents[1]
+    assert (root / "conf" / "local").is_dir()  # `kedro run` stops without this folder
+    examples = yaml.safe_load((root / "conf" / "base" / "parameters.yml").read_text())["examples"]
+    catalog = DataCatalog({"params:examples": MemoryDataset(examples)})
+    output = SequentialRunner().run(register_pipelines()["__default__"], catalog)
+    report = output["report"]
+    report = report.load() if hasattr(report, "load") else report
+    assert report["n_scored"] == 1 and report["robust_predictions"] == 1

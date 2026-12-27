@@ -21,7 +21,6 @@ problem (one capped sample); not finishing under the cap.
 """
 import argparse
 import json
-import math
 import pathlib
 import sys
 

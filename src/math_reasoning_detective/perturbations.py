@@ -40,31 +40,31 @@ def numbers_preserved(original, rewritten):
     return Counter(_NUMBER.findall(original)) == Counter(_NUMBER.findall(rewritten))
 
 
-def _safe_swaps(segment):
-    """Keep swaps that cannot merge two different symbols into one.
+def _safe_swaps(math_text):
+    """Keep swaps that rename a symbol everywhere and cannot merge two symbols into one.
 
-    A one-letter symbol L may become M only if M is absent from the segment or is itself
-    a standalone symbol that gets swapped too. Otherwise a two-letter product such as
-    `mc` next to a standalone `n` could turn into the clash `mc` and `m`.
+    `math_text` is ALL math of the problem, so every span gets the same renaming. A symbol
+    may only be swapped if neither it nor its partner is ever glued to another letter: in
+    `$ax = 6$ and $x > 1$` the first x cannot be renamed, so the second must stay x too.
     """
-    alone = set(_ALONE.findall(segment))
-    present = set(re.findall(r"[a-z]", segment))
+    alone = set(_ALONE.findall(math_text))
+    glued = set(re.findall(r"[a-z]", _ALONE.sub(" ", math_text)))
     return {
         left: right for left, right in _SWAPS.items()
-        if left in alone and (right not in present or right in alone)
+        if left in alone and left not in glued and right not in glued
     }
 
 
 def rename_symbols(text):
     """Swap one-letter variable names inside math spans; None if nothing changes."""
+    # Decide safety on all math with LaTeX command names removed, then rewrite only the
+    # text between commands so \frac, \sqrt and the like stay intact.
+    swaps = _safe_swaps(" ".join(_COMMAND.sub(" ", span) for span in _MATH.findall(text)))
+    if not swaps:
+        return None
+
     def rewrite_span(match):
         span = match.group(0)
-        # Decide safety on the span with LaTeX command names removed, then rewrite only
-        # the text between commands so \frac, \sqrt and the like stay intact.
-        stripped = _COMMAND.sub(" ", span)
-        swaps = _safe_swaps(stripped)
-        if not swaps:
-            return span
         pieces, position = [], 0
         for command in _COMMAND.finditer(span):
             pieces.append(_ALONE.sub(lambda m: swaps.get(m.group(0), m.group(0)), span[position:command.start()]))

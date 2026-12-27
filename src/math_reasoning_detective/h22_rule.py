@@ -58,7 +58,7 @@ def score_problem(
         parsed_variants = []
         for variant in variants:
             # A flat string list remains a supported shorthand for one sample per variant.
-            samples = [variant] if isinstance(variant, str) else list(variant)
+            samples = [variant] if variant is None or isinstance(variant, str) else list(variant)
             answers = [normalize_answer(a) for a in samples if normalize_answer(a)]
             if answers:
                 parsed_variants.append(answers)
