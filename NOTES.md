@@ -204,6 +204,7 @@ asked for both a small p *and* an interval above zero. We keep it as an idea for
 - The labels are noisy too: another team reports that about 25% of labels flipped when they repeated the measurement
   ([research note](docs/research/2026-12-12-aimo-robustness.md), not checked by us).
 - The answer-agreement rule was never scored on the official labels here. It measures "stable", not "correct".
+- **Random answers pass it.** The score is self-agreement × share of changed answers. Four different original answers give at most 0.25, below the limit of 0.5, so the verdict is "robust".
 - The automatic rewrites change symbols only inside formulas. A person must check them before use.
 
 ## 6. Interview questions
@@ -319,6 +320,13 @@ I test it where I know the truth. On planted signals it must say yes, on noise i
 <details><summary>Model answer</summary>
 
 The rewriter that renames symbols decided formula by formula. With "$ax = 6$ and $x > 1$" it left x in the first formula and renamed it in the second, so the problem changed. The fix decides once for all formulas, and skips a rename that is not safe everywhere. A test covers it. It did not affect the probe result, which does not use rewrites.
+
+</details>
+
+**17. A model answers at random. What does your answer-agreement rule say?**
+<details><summary>Model answer</summary>
+
+It says "robust", and that is wrong. The score is self-agreement times the share of changed answers. With four different original answers, self-agreement is only 0.25, so the score stays below the limit of 0.5 even if every rewording changes the answer. I would first require that the model gives the same answer in most of the original tries. Otherwise the verdict should be "cannot tell".
 
 </details>
 

@@ -4,7 +4,7 @@
 
 <p align="center"><img alt="NeurIPS 2026: AIMO-interp" src="https://img.shields.io/badge/NeurIPS%202026-AIMO--interp-4c6ef5"> <img alt="status: concluded" src="https://img.shields.io/badge/status-concluded-lightgrey"> <a href="https://github.com/guptaaditya746/math-reasoning-detective/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/guptaaditya746/math-reasoning-detective/actions/workflows/ci.yml/badge.svg"></a> <img alt="python: 3.10+" src="https://img.shields.io/badge/python-3.10+-3776ab"></p>
 
-<p align="center"><img src="docs/figures/probe_layers.png" alt="Probe AUC by layer depth for four models, and pre-specified feature sets against their permutation nulls" width="100%"></p>
+<p align="center"><img src="docs/figures/probe_layers.png" alt="Probe AUC by layer depth for four models, and tested feature sets against their permutation nulls" width="100%"></p>
 
 <p align="center"><b>Four-repo study:</b> <a href="https://github.com/guptaaditya746/physics-through-ai-eyes">Physics</a> · <a href="https://github.com/guptaaditya746/math-reasoning-detective">Math</a> · <a href="https://github.com/guptaaditya746/honest-ai">Honesty</a> · <a href="https://github.com/guptaaditya746/ai-score-predictor">Score prediction</a> · <a href="https://github.com/guptaaditya746/physics-through-ai-eyes/blob/main/STUDY_CONCLUSION.md">Conclusion</a></p>
 
@@ -61,6 +61,9 @@ The same problem with other typed-in answers shows what the rule can and cannot 
 | Change in 1 of 6 versions | 0.125 | robust | One slip is forgiven |
 | Always 52, which is **wrong** | 0.000 | robust | **It measures "stable", not "correct"** |
 | Mostly cut off by the time limit | none | robust (default) | No evidence, so the verdict means nothing |
+
+**A second blind spot: random answers.** If the most common original answer appears in fewer than half of the tries, the verdict is always "robust",
+even if every version gives a different answer. The rule needs a check that the model agrees with itself first.
 
 The last row is what happened in practice. In our smoke run on a GPU, long reasoning did not finish in time and
 at most 1 of 8 problems got a real score. That is why the study moved to a probe: one forward pass, no answer needed.
