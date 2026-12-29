@@ -1,5 +1,33 @@
 # Ideas log (AIMO Interpretability)
 
+## To try
+
+Optional follow-ups to [the probe study](../NOTES.md). The earlier AUC of 0.641 did not clear the shuffled-problem test. Keep related versions of a problem in one split and plan sample size before collecting labels.
+
+### 1. Can a better label separate robustness from lucky agreement?
+
+Build families with verified paraphrases, symbol changes and a minimal numerical edit that changes the answer. Have independent reviewers check equivalence and solutions. Measure correctness, stability and sensitivity separately. Test the existing agreement rule against constant, random and genuinely solving controls.
+
+**Decision.** On unseen problem families require fewer false passes for shortcut controls at matched solver recall. Report reviewer disagreement and how often the new label changes the original verdict.
+
+### 2. Do hidden states add information beyond surface cues?
+
+Collect a larger labelled set with independent problem sources. Compare length and topic features, a fixed-layer probe and a regularised multi-layer probe. Choose layers and penalties only inside grouped training folds. Repeat all selection inside each problem-level permutation.
+
+**Decision.** Require a positive paired AUC difference over surface features on unseen sources and a corrected permutation p below 0.05. Plot learning curves and record whole-run inference time against the 3,600-second limit.
+
+### 3. Can cheap probes decide when extra reasoning is worth the time?
+
+Train a router on out-of-fold predictions to send uncertain cases to a bounded second pass. Compare with one pass, random routing and fixed extra computation on every item. Include decoding, timeouts and fallback predictions in the timing replay.
+
+**Decision.** Freeze thresholds before a full unseen batch. Require higher AUC than both single-pass and equal-cost random routing within 3,600 seconds. Report coverage, timeout rate and performance by problem difficulty.
+
+After each run, record the date, revision, split, compute used, paired scores, uncertainty and artifact link. Move the idea to the matching section below. Keep inconclusive results labelled as such.
+
+## Earlier study
+
+The entries below follow the original timeline. Later results supersede earlier plans.
+
 Run `20261211-201417` (1× H100 NVL) is the only executed GPU run. The study is closed; see the end of this log.
 
 ## Tried: worked
@@ -28,7 +56,7 @@ Run `20261211-201417` (1× H100 NVL) is the only executed GPU run. The study is 
 | Picking the best of 36 layers on RANDOM features gives AUC 0.72-0.80 per model. | Maximum over many noisy curves. | The per-layer plot is labelled exploratory; only the pre-registered middle layer is tested. |
 | Random 2560-d hidden states: headline AUC 0.57, null mean 0.37, p = 0.055. | Same pooling bias, in the null too. | A real result must beat the null, e.g. p < 0.05 (pre-registered). |
 
-## To try
+## Earlier proposals
 - **Next step (decided from the run above):** replace generation with one forward pass per
   prompt and a probe trained on `train-main-v2` (see research notes). Time it on the
   smoke problems first; the budget is whole-run.
