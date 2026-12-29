@@ -1,5 +1,7 @@
 <h1 align="center">Math Reasoning Detective</h1>
 
+[Research guide](research/README.md) · [Paper draft](research/manuscript.md) · [Remote runs](research/REMOTE.md)
+
 <p align="center"><i>Can one forward pass tell whether a model's maths answer survives rephrasing?</i></p>
 
 <p align="center"><img alt="NeurIPS 2026: AIMO-interp" src="https://img.shields.io/badge/NeurIPS%202026-AIMO--interp-4c6ef5"> <img alt="status: concluded" src="https://img.shields.io/badge/status-concluded-lightgrey"> <a href="https://github.com/guptaaditya746/math-reasoning-detective/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/guptaaditya746/math-reasoning-detective/actions/workflows/ci.yml/badge.svg"></a> <img alt="python: 3.10+" src="https://img.shields.io/badge/python-3.10+-3776ab"></p>

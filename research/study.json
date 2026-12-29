@@ -1,0 +1,15 @@
+{
+  "project": "math-reasoning-detective",
+  "title": "Robust mathematical answers",
+  "parameter": "regularisation strength",
+  "grid": [
+    0.01,
+    0.1,
+    1
+  ],
+  "metric": "balanced accuracy",
+  "direction": "max",
+  "group": "independent problem source",
+  "baseline": "length and topic features",
+  "candidate": "regularised hidden-state probe"
+}
