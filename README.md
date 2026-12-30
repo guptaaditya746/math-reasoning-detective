@@ -1,10 +1,15 @@
-<h1 align="center">Math Reasoning Detective</h1>
+# Can hidden states predict robustness to rephrasing?
+
+Independent evaluation study. An inexpensive probe would be useful for routing uncertain problems to a second pass. On 80 labels the evidence is too weak to choose a routing threshold.
+
+**Reproduce the selection pressure.** Keep all variants of one problem in the same fold. Fit the probe on training groups and score held-out problems. Shuffle at the problem level and repeat the same layer search inside each permutation. Comparing the winning layer to one randomly selected layer understates the number of chances to win. Treat the single-layer peak as an exploratory lead.
+
+From the repository root, run `python -m pytest -q tests/test_core.py` with the project installed and pytest available. These CPU checks exercise the scoring logic. See the runs below for experiment requirements.
 
 [Research guide](research/README.md) · [Paper draft](research/manuscript.md) · [Remote runs](research/REMOTE.md)
 
 <p align="center"><i>Can one forward pass tell whether a model's maths answer survives rephrasing?</i></p>
 
-<p align="center"><img alt="NeurIPS 2026: AIMO-interp" src="https://img.shields.io/badge/NeurIPS%202026-AIMO--interp-4c6ef5"> <img alt="status: concluded" src="https://img.shields.io/badge/status-concluded-lightgrey"> <a href="https://github.com/guptaaditya746/math-reasoning-detective/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/guptaaditya746/math-reasoning-detective/actions/workflows/ci.yml/badge.svg"></a> <img alt="python: 3.10+" src="https://img.shields.io/badge/python-3.10+-3776ab"></p>
 
 <p align="center"><img src="docs/figures/probe_layers.png" alt="Probe AUC by layer depth for four models, and tested feature sets against their permutation nulls" width="100%"></p>
 
