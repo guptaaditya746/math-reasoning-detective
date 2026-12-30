@@ -6,7 +6,7 @@ Independent evaluation study. An inexpensive probe would be useful for routing u
 
 From the repository root, run `python -m pytest -q tests/test_core.py` with the project installed and pytest available. These CPU checks exercise the scoring logic. See the runs below for experiment requirements.
 
-[Research guide](research/README.md) · [Paper draft](research/manuscript.md) · [Remote runs](research/REMOTE.md)
+[Scoring tests](tests/test_core.py) · [Experiment notes](NOTES.md) · [Remote runs](research/REMOTE.md)
 
 <p align="center"><i>Can one forward pass tell whether a model's maths answer survives rephrasing?</i></p>
 
@@ -20,8 +20,6 @@ From the repository root, run `python -m pytest -q tests/test_core.py` with the 
 about 1 in 7 shuffled runs does as well (p = 0.144; the rule fixed in advance was p < 0.05). The best single layer looks strong
 (AUC 0.80), but on random numbers the best of many layers looks strong too. The forward pass is cheap
 (0.07 to 0.16 s per problem), so the likely limit is the number of labels, not compute.
-
-**Preparing for an interview or new to the topic?** [NOTES.md](NOTES.md) explains every idea with a picture.
 
 ## See it on one example
 
@@ -141,7 +139,7 @@ python scripts/run_probe.py --help         # probes, nulls, bootstrap CIs (CPU)
 ## Layout
 
 ```
-NOTES.md                        interview notes: ideas, results, questions
+NOTES.md                        method notes: ideas, results, questions
 src/math_reasoning_detective/   probe statistics, answer-agreement rule, rewrites
 scripts/                        demo, feature extraction, probes, run-3 length probe
 results/                        the numbers behind this page (aggregates only)
